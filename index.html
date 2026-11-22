@@ -6,6 +6,135 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Сайт Шаблон — Визитка</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        /* ===== Эталонный стиль карточек (как в исправленном index и about) ===== */
+        .info-card img { width: 100%; aspect-ratio: 600 / 650; object-fit: cover; border-radius: 10px; }
+        .anchor-nav-wrapper .anchor-heading { font-size: 28px; font-weight: 800; color: #1e1e1e; letter-spacing: -0.5px; margin-bottom: 12px; }
+
+        .honey-grid {
+            align-items: start;
+            gap: 18px;
+        }
+        .info-card {
+            padding: 14px;
+            height: auto;
+            align-self: start;
+        }
+        .info-card h3 {
+            font-size: 19px;
+            margin: 4px 0 10px 0;
+            color: #111827;
+            line-height: 1.25;
+        }
+        .info-card img {
+            border-radius: 10px;
+            margin-bottom: 12px;
+        }
+        .info-card .meta {
+            padding-top: 12px;
+            margin-top: 12px;
+            gap: 8px;
+        }
+        .weight-options {
+            gap: 6px;
+        }
+        .weight-option {
+            padding: 6px 10px;
+            border-radius: 10px;
+        }
+
+        /* ===== Компактная плашка описания с треугольником ===== */
+        .description-box {
+            margin-top: 10px;
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: background 0.25s ease, border-color 0.25s ease;
+        }
+        .description-box:hover {
+            background: #e5e7eb;
+            border-color: #9ca3af;
+        }
+        .description-box.open {
+            background: #ffffff;
+            border-color: #9ca3af;
+        }
+        .description-toggle-header {
+            width: 100%;
+            background: none;
+            border: none;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            cursor: pointer;
+            text-align: left;
+            font-family: inherit;
+            color: #111827;
+        }
+        .description-toggle-title {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #111827;
+            line-height: 1.3;
+        }
+        .description-toggle-arrow {
+            font-size: 20px;
+            line-height: 1;
+            color: #111827;
+            flex-shrink: 0;
+            display: inline-block;
+            transform: scaleX(1.32);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s ease;
+        }
+        .description-toggle-header:hover .description-toggle-arrow {
+            color: #000000;
+        }
+        .description-box.open .description-toggle-arrow {
+            transform: scaleX(1.32) rotate(180deg);
+            color: #111827;
+        }
+        .description-collapse {
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: max-height 0.38s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.28s ease;
+        }
+        .description-box.open .description-collapse {
+            max-height: 900px;
+            opacity: 1;
+        }
+        .description-inner {
+            padding: 11px 14px 13px 14px;
+            border-top: 1px solid #e5e7eb;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1.55;
+            color: #111827;
+        }
+        @media (max-width: 768px) {
+            .description-toggle-header {
+                padding: 11px 12px;
+            }
+            .description-toggle-title {
+                font-size: 14px;
+            }
+            .description-toggle-arrow {
+                font-size: 19px;
+                transform: scaleX(1.35);
+            }
+            .description-box.open .description-toggle-arrow {
+                transform: scaleX(1.35) rotate(180deg);
+            }
+            .description-inner {
+                padding: 10px 12px 12px 12px;
+                font-size: 13.5px;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -103,20 +232,20 @@
                             </div>
                         </div>
 
-                        <!-- Разделительная чёрточка -->
-                        <div class="section-divider"></div>
-
-                        <div class="description-wrapper">
-                            <p class="description-content">
-                                Здесь вы можете разместить полноценное описание вашего товара, услуги или категории.
-                                Например, если вы продаёте цветы — расскажите о сортах, свежести, составе букета и сроках доставки.
-                                Если это меню ресторана — опишите блюдо, его состав, порцию, калорийность и особенности подачи.
-                                Если это услуги — укажите, что входит в работу, сколько времени она занимает и какие гарантии вы даёте.
-                                Чем подробнее и понятнее описание, тем проще клиенту принять решение о заказе.
-                            </p>
-                            <button class="toggle-description-btn" aria-label="Развернуть описание">
-                                <span class="arrow">▾</span>
+                        <div class="description-box">
+                            <button class="description-toggle-header" type="button" aria-expanded="false" aria-label="Развернуть описание товара">
+                                <span class="description-toggle-title">Описание товара</span>
+                                <span class="description-toggle-arrow">▾</span>
                             </button>
+                            <div class="description-collapse">
+                                <div class="description-inner">
+                                    Здесь вы можете разместить полноценное описание вашего товара, услуги или категории.
+                                    Например, если вы продаёте цветы — расскажите о сортах, свежести, составе букета и сроках доставки.
+                                    Если это меню ресторана — опишите блюдо, его состав, порцию, калорийность и особенности подачи.
+                                    Если это услуги — укажите, что входит в работу, сколько времени она занимает и какие гарантии вы даёте.
+                                    Чем подробнее и понятнее описание, тем проще клиенту принять решение о заказе.
+                                </div>
+                            </div>
                         </div>
 
                     </article>
@@ -152,19 +281,19 @@
                             </div>
                         </div>
 
-                        <!-- Разделительная чёрточка -->
-                        <div class="section-divider"></div>
-
-                        <div class="description-wrapper">
-                            <p class="description-content">
-                                Адаптируйте эту карточку под свой бизнес: букеты, блюда из меню, услуги мастерской или авторские наборы.
-                                Опишите, чем ваш товар отличается от других — качеством, свежестью, составом или особенным подходом.
-                                Можно указать размеры, вес, сроки изготовления и рекомендации по использованию.
-                                Чем больше деталей, тем больше доверия у клиента и тем выше вероятность заказа.
-                            </p>
-                            <button class="toggle-description-btn" aria-label="Развернуть описание">
-                                <span class="arrow">▾</span>
+                        <div class="description-box">
+                            <button class="description-toggle-header" type="button" aria-expanded="false" aria-label="Развернуть описание товара">
+                                <span class="description-toggle-title">Описание товара</span>
+                                <span class="description-toggle-arrow">▾</span>
                             </button>
+                            <div class="description-collapse">
+                                <div class="description-inner">
+                                    Адаптируйте эту карточку под свой бизнес: букеты, блюда из меню, услуги мастерской или авторские наборы.
+                                    Опишите, чем ваш товар отличается от других — качеством, свежестью, составом или особенным подходом.
+                                    Можно указать размеры, вес, сроки изготовления и рекомендации по использованию.
+                                    Чем больше деталей, тем больше доверия у клиента и тем выше вероятность заказа.
+                                </div>
+                            </div>
                         </div>
 
                     </article>
@@ -200,19 +329,19 @@
                             </div>
                         </div>
 
-                        <!-- Разделительная чёрточка -->
-                        <div class="section-divider"></div>
-
-                        <div class="description-wrapper">
-                            <p class="description-content">
-                                Универсальный шаблон под любой тип товаров или услуг — от еды и напитков до одежды и техники.
-                                Расскажите клиенту главное: что это, для кого, почему стоит выбрать именно вас и что входит в стоимость.
-                                Здесь же можно указать акции, скидки, условия доставки или самовывоза.
-                                Хорошее описание экономит время и клиенту, и вам — меньше вопросов, больше заказов.
-                            </p>
-                            <button class="toggle-description-btn" aria-label="Развернуть описание">
-                                <span class="arrow">▾</span>
+                        <div class="description-box">
+                            <button class="description-toggle-header" type="button" aria-expanded="false" aria-label="Развернуть описание товара">
+                                <span class="description-toggle-title">Описание товара</span>
+                                <span class="description-toggle-arrow">▾</span>
                             </button>
+                            <div class="description-collapse">
+                                <div class="description-inner">
+                                    Универсальный шаблон под любой тип товаров или услуг — от еды и напитков до одежды и техники.
+                                    Расскажите клиенту главное: что это, для кого, почему стоит выбрать именно вас и что входит в стоимость.
+                                    Здесь же можно указать акции, скидки, условия доставки или самовывоза.
+                                    Хорошее описание экономит время и клиенту, и вам — меньше вопросов, больше заказов.
+                                </div>
+                            </div>
                         </div>
 
                     </article>
@@ -243,16 +372,19 @@
                         <h3>Карточка 1</h3>
                         <img src="tochka.jpeg" alt="Точка">
 
-                        <div class="description-wrapper">
-                            <p class="description-content">
-                                Расскажите о своём бизнесе подробнее: когда открылись, чем занимаетесь, что для вас важно.
-                                Здесь можно упомянуть историю, миссию, ценности и то, чем вы гордитесь.
-                                Опишите вашу команду, подход к работе и то, что отличает вас от других.
-                                Такой текст помогает клиенту почувствовать доверие и понять, что вы — надёжный партнёр.
-                            </p>
-                            <button class="toggle-description-btn" aria-label="Развернуть описание">
-                                <span class="arrow">▾</span>
+                        <div class="description-box">
+                            <button class="description-toggle-header" type="button" aria-expanded="false" aria-label="Развернуть описание">
+                                <span class="description-toggle-title">Описание</span>
+                                <span class="description-toggle-arrow">▾</span>
                             </button>
+                            <div class="description-collapse">
+                                <div class="description-inner">
+                                    Расскажите о своём бизнесе подробнее: когда открылись, чем занимаетесь, что для вас важно.
+                                    Здесь можно упомянуть историю, миссию, ценности и то, чем вы гордитесь.
+                                    Опишите вашу команду, подход к работе и то, что отличает вас от других.
+                                    Такой текст помогает клиенту почувствовать доверие и понять, что вы — надёжный партнёр.
+                                </div>
+                            </div>
                         </div>
                     </article>
 
@@ -261,16 +393,19 @@
                         <h3>Карточка 2</h3>
                         <img src="tochka.jpeg" alt="Точка">
 
-                        <div class="description-wrapper">
-                            <p class="description-content">
-                                Расскажите о своих услугах: что именно вы предлагаете клиентам, как это работает и какие цены.
-                                Опишите категории товаров или услуг, укажите акции и специальные предложения.
-                                Можно добавить условия доставки, самовывоза или бронирования.
-                                Чем конкретнее и понятнее, тем легче клиенту принять решение и сделать заказ.
-                            </p>
-                            <button class="toggle-description-btn" aria-label="Развернуть описание">
-                                <span class="arrow">▾</span>
+                        <div class="description-box">
+                            <button class="description-toggle-header" type="button" aria-expanded="false" aria-label="Развернуть описание">
+                                <span class="description-toggle-title">Описание</span>
+                                <span class="description-toggle-arrow">▾</span>
                             </button>
+                            <div class="description-collapse">
+                                <div class="description-inner">
+                                    Расскажите о своих услугах: что именно вы предлагаете клиентам, как это работает и какие цены.
+                                    Опишите категории товаров или услуг, укажите акции и специальные предложения.
+                                    Можно добавить условия доставки, самовывоза или бронирования.
+                                    Чем конкретнее и понятнее, тем легче клиенту принять решение и сделать заказ.
+                                </div>
+                            </div>
                         </div>
                     </article>
 
@@ -279,16 +414,19 @@
                         <h3>Карточка 3</h3>
                         <img src="tochka.jpeg" alt="Точка">
 
-                        <div class="description-wrapper">
-                            <p class="description-content">
-                                Преимущества вашей компании: почему клиенты выбирают именно вас, а не конкурентов.
-                                Это может быть уникальная технология, качество ингредиентов, скорость работы, гарантия или сервис.
-                                Перечислите главные причины, по которым вам можно доверять.
-                                Хорошо работают конкретные факты: «готовим за 15 минут», «только свежие продукты», «бесплатная доставка от суммы».
-                            </p>
-                            <button class="toggle-description-btn" aria-label="Развернуть описание">
-                                <span class="arrow">▾</span>
+                        <div class="description-box">
+                            <button class="description-toggle-header" type="button" aria-expanded="false" aria-label="Развернуть описание">
+                                <span class="description-toggle-title">Описание</span>
+                                <span class="description-toggle-arrow">▾</span>
                             </button>
+                            <div class="description-collapse">
+                                <div class="description-inner">
+                                    Преимущества вашей компании: почему клиенты выбирают именно вас, а не конкурентов.
+                                    Это может быть уникальная технология, качество ингредиентов, скорость работы, гарантия или сервис.
+                                    Перечислите главные причины, по которым вам можно доверять.
+                                    Хорошо работают конкретные факты: «готовим за 15 минут», «только свежие продукты», «бесплатная доставка от суммы».
+                                </div>
+                            </div>
                         </div>
                     </article>
 
@@ -508,26 +646,15 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            const toggleButtons = document.querySelectorAll('.toggle-description-btn');
+            const toggleButtons = document.querySelectorAll('.description-toggle-header');
 
             toggleButtons.forEach(button => {
                 button.addEventListener('click', function(e) {
                     e.stopPropagation();
-                    const wrapper = this.closest('.description-wrapper');
-                    const content = wrapper.querySelector('.description-content');
-                    const arrow = this.querySelector('.arrow');
-
-                    if (content.classList.contains('expanded')) {
-                        content.classList.remove('expanded');
-                        arrow.classList.remove('expanded');
-                        arrow.textContent = '▾';
-                        this.setAttribute('aria-label', 'Развернуть описание');
-                    } else {
-                        content.classList.add('expanded');
-                        arrow.classList.add('expanded');
-                        arrow.textContent = '▴';
-                        this.setAttribute('aria-label', 'Свернуть описание');
-                    }
+                    const box = this.closest('.description-box');
+                    const isOpen = box.classList.toggle('open');
+                    this.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                    this.setAttribute('aria-label', isOpen ? 'Свернуть описание' : 'Развернуть описание');
                 });
             });
         });
