@@ -139,21 +139,17 @@ header {
 .fav-badge.hidden { display: none; }
 
 /* ============ TOP ANCHOR NAV ============ */
-/* Три одинаковые симметричные кнопки, текст строго по центру,
-   без иконок, компактные, тёмный жирный текст,
-   защита от вылезания при переводе на казахский/другой язык */
 
 .top-anchor-nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 12px;
     margin-bottom: 30px;
-    padding: 14px;
+    padding: 16px;
     background: #ffffff;
     border-radius: var(--card-radius);
     border: 1px solid var(--border-light);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
-    align-items: stretch;
 }
 
 .top-anchor-nav a {
@@ -162,109 +158,32 @@ header {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0;
+    gap: 8px;
     background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
-    color: #111827;
+    color: var(--text-dark);
     text-decoration: none;
-    padding: 14px 16px;
-    border-radius: 12px;
-    font-weight: 900;
-    font-size: 15px;
-    letter-spacing: 0.2px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: 0.3px;
     border: 1px solid var(--border-light);
     transition: var(--transition);
     text-align: center;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
-    min-height: 52px;
-    white-space: normal;
-    overflow-wrap: break-word;
-    word-break: break-word;
-    hyphens: auto;
-    line-height: 1.25;
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
 }
 
 .top-anchor-nav a:hover {
     background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
     border-color: #93c5fd;
     color: #1d4ed8;
-    transform: translateY(-2px);
+    transform: translateY(-3px);
     box-shadow: 0 8px 20px rgba(37, 99, 235, 0.15);
 }
 
-.top-anchor-nav a.active {
-    color: #1d4ed8;
-    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
-    border-color: #93c5fd;
-}
-
-/* Совместимость, если навигация сделана как nav > ul > li > a */
-
-nav ul {
-    display: flex;
-    list-style: none;
-    gap: 10px;
-    width: 100%;
-    flex-wrap: wrap;
-    align-items: stretch;
-}
-
-nav li {
-    flex: 1 1 0;
-    min-width: 0;
-    display: flex;
-}
-
-nav a {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    background: #ffffff;
-    color: #111827;
-    padding: 12px 10px;
-    text-decoration: none;
-    font-weight: 900;
-    border-radius: 10px;
-    border: 1px solid var(--border-light);
-    transition: var(--transition);
-    font-size: 15px;
-    line-height: 1.25;
-    min-height: 52px;
-    width: 100%;
-    white-space: normal;
-    overflow-wrap: break-word;
-    word-break: break-word;
-    hyphens: auto;
-    letter-spacing: 0.2px;
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-}
-
-nav a:hover {
-    background-color: var(--bg-hover);
-    border-color: #9ca3af;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
-}
-
-nav a.active {
-    position: relative;
-    color: var(--accent-blue);
-    background-color: #eff6ff;
-    border-color: #bfdbfe;
-}
-
-nav a.active::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 12px;
-    right: 12px;
-    height: 4px;
-    background-color: var(--accent-blue);
-    border-radius: 4px 4px 0 0;
+.top-anchor-nav a .anchor-icon {
+    font-size: 18px;
+    line-height: 1;
 }
 
 /* ============ PAGE HEADING ============ */
@@ -395,21 +314,6 @@ section {
     color: #6b7280;
     line-height: 1.35;
     margin: 8px 0 12px 0;
-    text-align: center;
-}
-
-.cluster-plate-bar {
-    display: block;
-    width: 100%;
-    background: #f3f4f6;
-    border: 1px solid var(--border-light);
-    border-radius: 8px;
-    padding: 5px 10px;
-    font-size: 11.5px;
-    font-weight: 600;
-    color: #6b7280;
-    line-height: 1.3;
-    margin-bottom: 10px;
     text-align: center;
 }
 
@@ -1137,11 +1041,6 @@ section {
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Попап избранного без ходбара заказа — опускается вниз */
-.cart-popup.no-order-bar {
-    bottom: 18px;
-}
-
 .cart-popup.active {
     opacity: 1;
     pointer-events: auto;
@@ -1485,48 +1384,31 @@ section {
 }
 
 /* ============ TO TOP ============ */
-/* Крупная белая стрелка по центру внизу.
-   Базовая позиция — внизу экрана. На мобильных cart.js поднимает её
-   над открытыми панелями через inline style="bottom: ...".
-   На десктопе bottom не меняется. */
 
 .to-top-btn {
     position: fixed;
-    bottom: 14px;
-    right: 18px;
-    left: auto;
+    bottom: 90px;
+    right: 20px;
     background: #1e1e1e;
-    color: #ffffff;
-    width: 52px;
-    height: 52px;
+    color: white;
+    width: 50px;
+    height: 50px;
     border-radius: 50%;
-    border: 2px solid #ffffff;
+    border: none;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 26px;
-    font-weight: 700;
-    line-height: 1;
-    padding: 0;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease, background-color 0.2s ease, bottom 0.3s ease;
+    font-size: 24px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    transition: var(--transition);
     opacity: 0;
     pointer-events: none;
-    visibility: hidden;
-    transform: translateY(10px);
-    z-index: 1500;
+    z-index: 998;
 }
 
-.to-top-btn.visible {
-    opacity: 1;
-    pointer-events: auto;
-    visibility: visible;
-    transform: translateY(0);
-}
-
-.to-top-btn:hover { background: #374151; }
-.to-top-btn:active { transform: translateY(0); }
+.to-top-btn.visible { opacity: 1; pointer-events: auto; }
+.to-top-btn:hover { background: #374151; transform: scale(1.1); }
 
 /* ============ FOOTER ============ */
 
@@ -1873,16 +1755,12 @@ footer {
         flex: 1 1 calc(50% - 4px);
         min-width: 0;
         font-size: 14px;
-        padding: 12px 10px;
-        gap: 0;
-        min-height: 48px;
+        padding: 14px 10px;
+        gap: 6px;
     }
 
-    /* nav > ul > li > a на мобильных */
-    nav a {
-        font-size: 14px;
-        padding: 10px 6px;
-        min-height: 48px;
+    .top-anchor-nav a .anchor-icon {
+        font-size: 16px;
     }
 
     .page-heading {
@@ -1929,16 +1807,12 @@ footer {
         bottom: 85px;
     }
 
-    .cart-popup.no-order-bar {
-        bottom: 15px;
-    }
-
     .to-top-btn {
-        bottom: 12px;
-        right: 14px;
-        width: 54px;
-        height: 54px;
-        font-size: 28px;
+        bottom: 130px;
+        right: 10px;
+        width: 44px;
+        height: 44px;
+        font-size: 20px;
     }
 
     .anchor-nav a {
@@ -1970,11 +1844,6 @@ footer {
     .cluster-plate {
         font-size: 11.5px;
         padding: 6px 10px;
-    }
-
-    .cluster-plate-bar {
-        font-size: 11px;
-        padding: 5px 8px;
     }
 
     .description-content {
