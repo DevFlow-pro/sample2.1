@@ -7,37 +7,55 @@
     <title>Сайт Шаблон — Визитка</title>
     <link rel="stylesheet" href="style.css">
     <style>
-        /* ===== Эталонный стиль карточек (как в исправленном index и about) ===== */
-        .info-card img { width: 100%; aspect-ratio: 600 / 650; object-fit: cover; border-radius: 10px; }
-        .anchor-nav-wrapper .anchor-heading { font-size: 28px; font-weight: 800; color: #1e1e1e; letter-spacing: -0.5px; margin-bottom: 12px; }
+        /* ===== Эталонный стиль карточек ===== */
+        .info-card img {
+            width: 100%;
+            aspect-ratio: 600 / 650;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .anchor-nav-wrapper .anchor-heading {
+            font-size: 28px;
+            font-weight: 800;
+            color: #1e1e1e;
+            letter-spacing: -0.5px;
+            margin-bottom: 12px;
+        }
 
         .honey-grid {
             align-items: start;
             gap: 18px;
         }
+
         .info-card {
             padding: 14px;
             height: auto;
             align-self: start;
         }
+
         .info-card h3 {
             font-size: 19px;
             margin: 4px 0 10px 0;
             color: #111827;
             line-height: 1.25;
         }
+
         .info-card img {
             border-radius: 10px;
             margin-bottom: 12px;
         }
+
         .info-card .meta {
             padding-top: 12px;
             margin-top: 12px;
             gap: 8px;
         }
+
         .weight-options {
             gap: 6px;
         }
+
         .weight-option {
             padding: 6px 10px;
             border-radius: 10px;
@@ -52,14 +70,17 @@
             overflow: hidden;
             transition: background 0.25s ease, border-color 0.25s ease;
         }
+
         .description-box:hover {
             background: #e5e7eb;
             border-color: #9ca3af;
         }
+
         .description-box.open {
             background: #ffffff;
             border-color: #9ca3af;
         }
+
         .description-toggle-header {
             width: 100%;
             background: none;
@@ -74,12 +95,14 @@
             font-family: inherit;
             color: #111827;
         }
+
         .description-toggle-title {
             font-size: 14.5px;
             font-weight: 700;
             color: #111827;
             line-height: 1.3;
         }
+
         .description-toggle-arrow {
             font-size: 20px;
             line-height: 1;
@@ -90,23 +113,28 @@
             text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
             transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s ease;
         }
+
         .description-toggle-header:hover .description-toggle-arrow {
             color: #000000;
         }
+
         .description-box.open .description-toggle-arrow {
             transform: scaleX(1.32) rotate(180deg);
             color: #111827;
         }
+
         .description-collapse {
             max-height: 0;
             overflow: hidden;
             opacity: 0;
             transition: max-height 0.38s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.28s ease;
         }
+
         .description-box.open .description-collapse {
             max-height: 900px;
             opacity: 1;
         }
+
         .description-inner {
             padding: 11px 14px 13px 14px;
             border-top: 1px solid #e5e7eb;
@@ -125,6 +153,7 @@
             max-height: 42px;
             transition: max-height 0.38s cubic-bezier(0.4, 0, 0.2, 1);
         }
+
         .description-box.open .description-inner.clamp-2 {
             display: block;
             -webkit-line-clamp: unset;
@@ -136,20 +165,25 @@
             .description-toggle-header {
                 padding: 11px 12px;
             }
+
             .description-toggle-title {
                 font-size: 14px;
             }
+
             .description-toggle-arrow {
                 font-size: 19px;
                 transform: scaleX(1.35);
             }
+
             .description-box.open .description-toggle-arrow {
                 transform: scaleX(1.35) rotate(180deg);
             }
+
             .description-inner {
                 padding: 10px 12px 12px 12px;
                 font-size: 13.5px;
             }
+
             .description-inner.clamp-2 {
                 max-height: 40px;
             }
@@ -176,27 +210,31 @@
                     </div>
                 </div>
             </div>
-        </header>
 
-        <!-- ==================== ЯКОРНАЯ НАВИГАЦИЯ ==================== -->
-        <nav class="top-anchor-nav" aria-label="Быстрая навигация по разделам">
-            <a href="#catalog">
-                <span class="anchor-icon">🛒</span>
-                <span>Товары</span>
-            </a>
-            <a href="#about">
-                <span class="anchor-icon">🏠</span>
-                <span>О нас</span>
-            </a>
-            <a href="#contacts">
-                <span class="anchor-icon">📞</span>
-                <span>Контакты</span>
-            </a>
-            <a href="#reviews">
-                <span class="anchor-icon">⭐</span>
-                <span>Отзывы</span>
-            </a>
-        </nav>
+            <!-- ==================== ЯКОРНАЯ НАВИГАЦИЯ ==================== -->
+            <nav aria-label="Быстрая навигация по разделам">
+                <ul>
+                    <li>
+                        <a href="#catalog">
+                            <span class="anchor-icon">🛒</span>
+                            <span>Товары</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#about">
+                            <span class="anchor-icon">🏠</span>
+                            <span>Точка</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#contacts">
+                            <span class="anchor-icon">📞</span>
+                            <span>Контакты и отзывы</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </header>
 
         <main>
 
@@ -477,7 +515,7 @@
                                     <span class="phone-label">Основной номер компании</span>
                                     <div class="phone-row">
                                         <a href="tel:+77086229735" class="phone-number">+7 (708) 622-97-35</a>
-                                        <a href="https://wa.me/77086229735" target="_blank" class="wa-mini-btn">💬 WhatsApp</a>
+                                        <a href="https://wa.me/77086229735" target="_blank" rel="noopener noreferrer" class="wa-mini-btn">💬 WhatsApp</a>
                                     </div>
                                 </div>
                                 <div class="phone-item">
@@ -494,9 +532,10 @@
                         <h2>Интерактивная карта</h2>
 
                         <div class="map-container">
-                            <iframe 
+                            <iframe
                                 src="https://yandex.ru/map-widget/v1/?um=constructor%3A1f8a2b3c4d5e6f7g8h9i0j1k2l3m4n5o6p7q8r9s0t1u2v3w4x5y6z7a8b9c0d1e2f&source=constructor"
-                                allowfullscreen>
+                                allowfullscreen
+                                title="Карта расположения">
                             </iframe>
                         </div>
 
@@ -563,10 +602,10 @@
 
         </main>
 
-        <button id="toTopBtn" class="to-top-btn">↑</button>
+        <button id="toTopBtn" class="to-top-btn" aria-label="Наверх">↑</button>
 
         <footer>
-            <p>© 2026 Шаблон сайта «Промёд». Все права защищены.</p>
+            <p>Данный сайт разрабатывал DevFlow. 2026. Все права защищены.</p>
         </footer>
 
     </div>

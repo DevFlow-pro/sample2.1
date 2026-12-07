@@ -1,5 +1,3 @@
-document.include = {}; // safe placeholder
-
 document.addEventListener('DOMContentLoaded', () => {
 
     // ============================================
@@ -72,24 +70,122 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const toTopBtn = document.getElementById("toTopBtn");
 
-    function updateToTopPosition() {
-        if (!toTopBtn) return;
-        const isMobile = window.innerWidth <= 767;
-        const isFavOpen = favoritesPopup && favoritesPopup.classList.contains('active');
-        const isCartOpen = cartPopup && cartPopup.classList.contains('active');
+    // ============================================
+    // ПОЗИЦИЯ СТРЕЛКИ «ВВЕРХ»
+    // Базовая — внизу экрана (CSS). На мобильных поднимаем над открытыми
+    // панелями: ходбар, корзина, избранное, модалка подтверждения.
+    // На десктопе bottom не меняем.
+    // ============================================
+    function getElementVisibleHeight(el) {
+        if (!el) return 0;
+        const rect = el.getBoundingClientRect();
+        if (rect.height <= 0 || rect.width <= 0) return 0;
+        const style = window.getComputedStyle(el);
+        if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') return 0;
+        if (el.classList.contains('hidden')) return 0;
+        const viewportH = window.innerHeight || document.documentElement.clientHeight;
+        const visibleTop = Math.max(0, rect.top);
+        const visibleBottom = Math.min(viewportH, rect.bottom);
+        const visibleH = visibleBottom - visibleTop;
+        return visibleH > 0 ? visibleH : 0;
+    }
 
-        if (isMobile && (isFavOpen || isCartOpen)) {
-            toTopBtn.style.bottom = '200px';
-        } else {
+    function computeToTopBottom() {
+        if (!toTopBtn) return null;
+        if (window.innerWidth > 767) return null; // десктоп — базовая позиция из CSS
+
+        const viewportH = window.innerHeight || document.documentElement.clientHeight;
+        const gap = 22; // запас над панелью
+        const btnH = 54; // высота кнопки на мобильных
+        const baseBottom = 12; // базовая позиция из CSS на мобильных
+
+        let target = baseBottom;
+
+        // Приоритет: модалка подтверждения → попапы корзины/избранного → ходбар
+        if (orderConfirmModal && orderConfirmModal.classList.contains('active')) {
+            const h = getElementVisibleHeight(orderConfirmModal);
+            if (h > 0) {
+                target = Math.max(target, h + gap);
+                return target;
+            }
+        }
+
+        const cartH = cartPopup && cartPopup.classList.contains('active') ? getElementVisibleHeight(cartPopup) : 0;
+        const favH = favoritesPopup && favoritesPopup.classList.contains('active') ? getElementVisibleHeight(favoritesPopup) : 0;
+        const popupH = Math.max(cartH, favH);
+        if (popupH > 0) {
+            target = Math.max(target, popupH + gap);
+        }
+
+        const barH = getElementVisibleHeight(orderBar);
+        if (barH > 0) {
+            target = Math.max(target, barH + gap);
+        }
+
+        // Не вылезаем выше вьюпорта
+        if (target + btnH > viewportH - 8) {
+            target = Math.max(baseBottom, viewportH - btnH - 8);
+        }
+        return target;
+    }
+
+    let toTopRafId = null;
+    let toTopFramesLeft = 0;
+
+    function applyToTopBottom() {
+        if (!toTopBtn) return;
+        const target = computeToTopBottom();
+        if (target === null) {
             toTopBtn.style.bottom = '';
+        } else {
+            toTopBtn.style.bottom = target + 'px';
         }
     }
 
-    window.addEventListener('resize', updateToTopPosition);
+    function scheduleToTopUpdate(frames = 6) {
+        if (!toTopBtn) return;
+        toTopFramesLeft = Math.max(toTopFramesLeft, frames);
+        if (toTopRafId !== null) return;
+
+        const tick = () => {
+            applyToTopBottom();
+            toTopFramesLeft--;
+            if (toTopFramesLeft > 0) {
+                toTopRafId = requestAnimationFrame(tick);
+            } else {
+                toTopRafId = null;
+            }
+        };
+        toTopRafId = requestAnimationFrame(tick);
+    }
+
+    function updateToTopPosition() {
+        scheduleToTopUpdate(6);
+    }
+
+    // ============================================
+    // ПОЗИЦИЯ ПОПАПА ИЗБРАННОГО (.no-order-bar)
+    // Если ходбар скрыт/нет — попап опускается вниз.
+    // Если виден — поднимается над ним (класс снимаем).
+    // ============================================
+    function syncFavoritesPopupPosition() {
+        if (!favoritesPopup) return;
+        const barVisible = orderBar && !orderBar.classList.contains('hidden') && getElementVisibleHeight(orderBar) > 0;
+        if (barVisible) {
+            favoritesPopup.classList.remove('no-order-bar');
+        } else {
+            favoritesPopup.classList.add('no-order-bar');
+        }
+    }
+
+    window.addEventListener('resize', () => {
+        updateToTopPosition();
+        syncFavoritesPopupPosition();
+    });
 
     window.addEventListener('scroll', function() {
         if (!toTopBtn) return;
-        if (document.body.scrollTop > 200 || document.documentElement.scrollTop > 200) {
+        if (window.scrollY > 200) {
             toTopBtn.classList.add("visible");
         } else {
             toTopBtn.classList.remove("visible");
@@ -103,6 +199,9 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
+    // ============================================
+    // МОДАЛКА ПОДТВЕРЖДЕНИЯ ЗАКАЗА
+    // ============================================
     const orderConfirmModal = document.createElement('div');
     orderConfirmModal.id = 'order-confirm-modal';
     orderConfirmModal.className = 'cart-popup';
@@ -387,6 +486,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         updateFavoritesUI();
+        syncFavoritesPopupPosition();
 
         if (orderConfirmModal.classList.contains('active')) {
             updateConfirmModalContent();
@@ -504,6 +604,7 @@ document.addEventListener('DOMContentLoaded', () => {
         updateConfirmModalContent();
         modalBackdrop.style.display = 'block';
         orderConfirmModal.classList.add('active');
+        syncFavoritesPopupPosition();
         updateToTopPosition();
     }
 
@@ -667,6 +768,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (favoritesPopup) favoritesPopup.classList.remove('active');
             if (saveFavInputPanel) saveFavInputPanel.classList.add('hidden');
             cartPopup.classList.toggle('active');
+            syncFavoritesPopupPosition();
             updateToTopPosition();
         });
     }
@@ -684,6 +786,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (cartPopup) cartPopup.classList.remove('active');
             if (saveFavInputPanel) saveFavInputPanel.classList.add('hidden');
             favoritesPopup.classList.toggle('active');
+            syncFavoritesPopupPosition();
             updateToTopPosition();
         });
     }
@@ -772,6 +875,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     updateUI();
+    syncFavoritesPopupPosition();
 
     const lightbox = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightbox-img');
