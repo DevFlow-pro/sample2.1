@@ -150,11 +150,13 @@ header {
     border-radius: var(--card-radius);
     border: 1px solid var(--border-light);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+    align-items: stretch;
 }
 
 .top-anchor-nav a {
     flex: 1 1 0;
-    min-width: 130px;
+    min-width: 0;
+    min-height: 64px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -162,15 +164,20 @@ header {
     background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
     color: var(--text-dark);
     text-decoration: none;
-    padding: 16px 18px;
+    padding: 12px 14px;
     border-radius: 14px;
     font-weight: 800;
-    font-size: 16px;
+    font-size: 15px;
+    line-height: 1.25;
     letter-spacing: 0.3px;
     border: 1px solid var(--border-light);
     transition: var(--transition);
     text-align: center;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    hyphens: auto;
 }
 
 .top-anchor-nav a:hover {
@@ -181,9 +188,28 @@ header {
     box-shadow: 0 8px 20px rgba(37, 99, 235, 0.15);
 }
 
+.top-anchor-nav a.active {
+    position: relative;
+    color: var(--accent-blue);
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    border-color: #93c5fd;
+}
+
+.top-anchor-nav a.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 14px;
+    right: 14px;
+    height: 4px;
+    background-color: var(--accent-blue);
+    border-radius: 4px 4px 0 0;
+}
+
 .top-anchor-nav a .anchor-icon {
     font-size: 18px;
     line-height: 1;
+    flex-shrink: 0;
 }
 
 /* ============ PAGE HEADING ============ */
@@ -1041,6 +1067,10 @@ section {
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+.cart-popup.no-order-bar {
+    bottom: 18px;
+}
+
 .cart-popup.active {
     opacity: 1;
     pointer-events: auto;
@@ -1117,6 +1147,8 @@ section {
     color: var(--text-muted);
     cursor: pointer;
     line-height: 1;
+    position: relative;
+    z-index: 1600;
 }
 
 .close-popup-btn:hover { color: var(--text-dark); }
@@ -1387,28 +1419,32 @@ section {
 
 .to-top-btn {
     position: fixed;
-    bottom: 90px;
-    right: 20px;
+    bottom: 14px;
+    right: 12px;
+    left: auto;
     background: #1e1e1e;
-    color: white;
-    width: 50px;
-    height: 50px;
+    color: #ffffff;
+    width: 52px;
+    height: 52px;
     border-radius: 50%;
-    border: none;
+    border: 2px solid #ffffff;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 24px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    transition: var(--transition);
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 0;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease, background-color 0.2s ease, bottom 0.2s ease;
     opacity: 0;
     pointer-events: none;
-    z-index: 998;
+    z-index: 1500;
 }
 
 .to-top-btn.visible { opacity: 1; pointer-events: auto; }
-.to-top-btn:hover { background: #374151; transform: scale(1.1); }
+.to-top-btn:hover { background: #374151; }
 
 /* ============ FOOTER ============ */
 
@@ -1752,15 +1788,16 @@ footer {
     }
 
     .top-anchor-nav a {
-        flex: 1 1 calc(50% - 4px);
+        flex: 1 1 0;
         min-width: 0;
-        font-size: 14px;
-        padding: 14px 10px;
-        gap: 6px;
+        min-height: 60px;
+        font-size: 12.5px;
+        padding: 10px 6px;
+        gap: 4px;
     }
 
     .top-anchor-nav a .anchor-icon {
-        font-size: 16px;
+        font-size: 15px;
     }
 
     .page-heading {
@@ -1807,12 +1844,17 @@ footer {
         bottom: 85px;
     }
 
+    .cart-popup.no-order-bar {
+        bottom: 15px;
+    }
+
     .to-top-btn {
-        bottom: 130px;
-        right: 10px;
-        width: 44px;
-        height: 44px;
-        font-size: 20px;
+        bottom: 12px;
+        right: 8px;
+        left: auto;
+        width: 54px;
+        height: 54px;
+        font-size: 28px;
     }
 
     .anchor-nav a {
@@ -1904,7 +1946,6 @@ footer {
 
     .confirm-modal-header h3 {
         flex: 1 1 auto;
-        order: 0;
         min-width: 0;
         margin: 0;
         margin-right: 10px;
@@ -1919,6 +1960,9 @@ footer {
 
 @media (max-width: 400px) {
     .top-anchor-nav a {
-        flex: 1 1 100%;
+        flex: 1 1 0;
+        min-width: 0;
+        font-size: 11.5px;
+        padding: 8px 4px;
     }
 }

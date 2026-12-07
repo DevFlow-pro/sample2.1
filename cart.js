@@ -70,48 +70,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const saveFavNameInput = document.getElementById('save-fav-name-input');
     const confirmSaveFavBtnFromCart = document.getElementById('confirm-save-fav-btn');
 
-    const toTopBtn = document.getElementById("toTopBtn");
-
-    function updateToTopPosition() {
-        if (!toTopBtn) return;
-        const isMobile = window.innerWidth <= 767;
-        const isFavOpen = favoritesPopup && favoritesPopup.classList.contains('active');
-        const isCartOpen = cartPopup && cartPopup.classList.contains('active');
-
-        if (isMobile && (isFavOpen || isCartOpen)) {
-            toTopBtn.style.bottom = '200px';
-        } else {
-            toTopBtn.style.bottom = '';
-        }
-    }
-
-    window.addEventListener('resize', updateToTopPosition);
-
-    window.addEventListener('scroll', function() {
-        if (!toTopBtn) return;
-        if (document.body.scrollTop > 200 || document.documentElement.scrollTop > 200) {
-            toTopBtn.classList.add("visible");
-        } else {
-            toTopBtn.classList.remove("visible");
-        }
-        updateToTopPosition();
-    });
-
-    if (toTopBtn) {
-        toTopBtn.onclick = function() {
-            window.scrollTo({top: 0, behavior: 'smooth'});
-        };
-    }
-
     const orderConfirmModal = document.createElement('div');
     orderConfirmModal.id = 'order-confirm-modal';
     orderConfirmModal.className = 'cart-popup';
     orderConfirmModal.style.zIndex = '2000';
     orderConfirmModal.innerHTML = `
-        <div class="cart-popup-header">
+        <div class="cart-popup-header confirm-modal-header">
             <h3>Проверьте детали заказа</h3>
             <button id="close-confirm-modal" class="close-popup-btn">×</button>
         </div>
+
+        <div class="cluster-plate-modal">Проверьте состав, укажите стол или выберите предоплату, затем отправьте в WhatsApp</div>
 
         <div id="table-selection-block" class="table-selection-block">
             <h4 class="table-selection-title">Закажите, уточните: за каким столом вы сидите или заказываете из дома</h4>
@@ -157,7 +126,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         <div class="confirm-fav-save-row">
             <input type="text" id="confirm-fav-name-input" placeholder="Название набора для избранного" class="fav-input" style="background: #fff;">
-            <button id="confirm-save-fav-btn" class="fav-save-btn" style="white-space: nowrap;">⭐ Избранное</button>
+            <button id="confirm-save-fav-btn-modal" class="fav-save-btn" style="white-space: nowrap;">⭐ Избранное</button>
         </div>
 
         <div class="confirm-modal-footer">
@@ -188,7 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const confirmTotalPrice = document.getElementById('confirm-total-price');
     const confirmWhatsappFinalBtn = document.getElementById('confirm-whatsapp-final-btn');
     const confirmFavNameInput = document.getElementById('confirm-fav-name-input');
-    const confirmSaveFavBtn = document.getElementById('confirm-save-fav-btn');
+    const confirmSaveFavBtnModal = document.getElementById('confirm-save-fav-btn-modal');
 
     const tableSelectionBlock = document.getElementById('table-selection-block');
     const tableBtnCurrent = document.getElementById('table-btn-current');
@@ -206,6 +175,7 @@ document.addEventListener('DOMContentLoaded', () => {
         tableDetailsToggle.addEventListener('click', () => {
             const isOpen = tableDetailsContent.classList.toggle('open');
             tableDetailsToggle.classList.toggle('open', isOpen);
+            scheduleToTopSync();
         });
     }
 
@@ -262,6 +232,7 @@ document.addEventListener('DOMContentLoaded', () => {
             tableBtnTakeaway.classList.add('active', 'selected-takeaway');
             manualTableInputContainer.classList.add('hidden');
         }
+        scheduleToTopSync();
     }
 
     if (tableBtnCurrent) tableBtnCurrent.addEventListener('click', () => handleTableSelection('current'));
@@ -282,6 +253,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 manualTableInput.style.borderColor = '#dc2626';
                 setTimeout(() => { manualTableInput.style.borderColor = ''; }, 2000);
             }
+            scheduleToTopSync();
         });
     }
 
@@ -393,7 +365,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
-        updateToTopPosition();
+        scheduleToTopSync();
     }
 
     function updateFavoritesUI() {
@@ -504,13 +476,13 @@ document.addEventListener('DOMContentLoaded', () => {
         updateConfirmModalContent();
         modalBackdrop.style.display = 'block';
         orderConfirmModal.classList.add('active');
-        updateToTopPosition();
+        scheduleToTopSync();
     }
 
     function closeOrderConfirmModal() {
         orderConfirmModal.classList.remove('active');
         modalBackdrop.style.display = 'none';
-        updateToTopPosition();
+        scheduleToTopSync();
     }
 
     function updateConfirmModalContent() {
@@ -573,32 +545,34 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     modalBackdrop.addEventListener('click', closeOrderConfirmModal);
 
-    if (confirmSaveFavBtn) {
-        confirmSaveFavBtn.addEventListener('click', () => {
-            const cartItems = getCartItems();
-            if (cartItems.length === 0) {
-                alert('Корзина пуста!');
-                return;
-            }
+    function saveToFavorites(nameInputEl, showAlert = true) {
+        const cartItems = getCartItems();
+        if (cartItems.length === 0) {
+            if (showAlert) alert('Корзина пуста, нечего сохранять!');
+            return;
+        }
 
-            let customName = confirmFavNameInput.value.trim();
-            if (!customName) customName = `Набор #${favorites.length + 1}`;
+        let customName = nameInputEl ? nameInputEl.value.trim() : '';
+        if (!customName) customName = `Набор #${favorites.length + 1}`;
 
-            const totalSum = cartItems.reduce((sum, item) => sum + item.price * item.qty, 0);
-            const summaryArr = cartItems.map(item => `${item.name} — ${formatWeight(item.weight)} x${item.qty}`);
+        const totalSum = cartItems.reduce((sum, item) => sum + item.price * item.qty, 0);
+        const summaryArr = cartItems.map(item => `${item.name} — ${formatWeight(item.weight)} x${item.qty}`);
 
-            favorites.push({
-                name: customName,
-                summary: summaryArr.join(', '),
-                total: totalSum,
-                cartData: { ...cart }
-            });
-
-            localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(favorites));
-            confirmFavNameInput.value = '';
-            updateFavoritesUI();
-            alert('Заказ успешно сохранен в избранное! ⭐');
+        favorites.push({
+            name: customName,
+            summary: summaryArr.join(', '),
+            total: totalSum,
+            cartData: { ...cart }
         });
+
+        localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(favorites));
+        if (nameInputEl) nameInputEl.value = '';
+        updateFavoritesUI();
+        if (showAlert) alert('Заказ успешно сохранен в избранное! ⭐');
+    }
+
+    if (confirmSaveFavBtnModal) {
+        confirmSaveFavBtnModal.addEventListener('click', () => saveToFavorites(confirmFavNameInput, true));
     }
 
     if (confirmWhatsappFinalBtn) {
@@ -612,6 +586,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!selectedTable && orderType !== 'takeaway') {
                 tableErrorMessage.classList.remove('hidden');
                 tableSelectionBlock.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                scheduleToTopSync();
                 return;
             }
 
@@ -667,7 +642,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (favoritesPopup) favoritesPopup.classList.remove('active');
             if (saveFavInputPanel) saveFavInputPanel.classList.add('hidden');
             cartPopup.classList.toggle('active');
-            updateToTopPosition();
+            scheduleToTopSync();
         });
     }
 
@@ -675,7 +650,7 @@ document.addEventListener('DOMContentLoaded', () => {
         closePopupBtn.addEventListener('click', () => {
             if (saveFavInputPanel) saveFavInputPanel.classList.add('hidden');
             cartPopup.classList.remove('active');
-            updateToTopPosition();
+            scheduleToTopSync();
         });
     }
 
@@ -684,44 +659,19 @@ document.addEventListener('DOMContentLoaded', () => {
             if (cartPopup) cartPopup.classList.remove('active');
             if (saveFavInputPanel) saveFavInputPanel.classList.add('hidden');
             favoritesPopup.classList.toggle('active');
-            updateToTopPosition();
+            scheduleToTopSync();
         });
     }
 
     if (closeFavoritesPopup && favoritesPopup) {
         closeFavoritesPopup.addEventListener('click', () => {
             favoritesPopup.classList.remove('active');
-            updateToTopPosition();
+            scheduleToTopSync();
         });
     }
 
     if (saveCurrentFavBtn) {
-        saveCurrentFavBtn.addEventListener('click', () => {
-            const totalCount = getCartItems().reduce((sum, item) => sum + item.qty, 0);
-            if (totalCount === 0) {
-                alert('Корзина пуста, нечего сохранять!');
-                return;
-            }
-
-            let customName = favNameInput.value.trim();
-            if (!customName) customName = `Набор #${favorites.length + 1}`;
-
-            const cartItems = getCartItems();
-            const totalSum = cartItems.reduce((sum, item) => sum + item.price * item.qty, 0);
-            const summaryArr = cartItems.map(item => `${item.name} — ${formatWeight(item.weight)} x${item.qty}`);
-
-            favorites.push({
-                name: customName,
-                summary: summaryArr.join(', '),
-                total: totalSum,
-                cartData: { ...cart }
-            });
-
-            localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(favorites));
-            favNameInput.value = '';
-            updateFavoritesUI();
-            alert('Заказ успешно сохранен в избранное! ⭐');
-        });
+        saveCurrentFavBtn.addEventListener('click', () => saveToFavorites(favNameInput, true));
     }
 
     if (whatsappBtn) {
@@ -737,41 +687,125 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!saveFavInputPanel.classList.contains('hidden') && saveFavNameInput) {
                 saveFavNameInput.focus();
             }
+            scheduleToTopSync();
         });
     }
 
     if (confirmSaveFavBtnFromCart) {
         confirmSaveFavBtnFromCart.addEventListener('click', () => {
-            const cartItems = getCartItems();
-            if (cartItems.length === 0) {
-                alert('Корзина пуста, нечего сохранять!');
-                return;
-            }
-
-            let customName = saveFavNameInput.value.trim();
-            if (!customName) {
-                customName = `Набор #${favorites.length + 1}`;
-            }
-
-            const totalSum = cartItems.reduce((sum, item) => sum + item.price * item.qty, 0);
-            const summaryArr = cartItems.map(item => `${item.name} — ${formatWeight(item.weight)} x${item.qty}`);
-
-            favorites.push({
-                name: customName,
-                summary: summaryArr.join(', '),
-                total: totalSum,
-                cartData: { ...cart }
-            });
-
-            localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(favorites));
-            saveFavNameInput.value = '';
-            saveFavInputPanel.classList.add('hidden');
-            updateFavoritesUI();
-            alert('Заказ успешно сохранен в избранное! ⭐');
+            saveToFavorites(saveFavNameInput, true);
+            if (saveFavInputPanel) saveFavInputPanel.classList.add('hidden');
+            scheduleToTopSync();
         });
     }
 
+    /* ============================================================
+       ПОЗИЦИОНИРОВАНИЕ ПОПАПА «ИЗБРАННОЕ» И СТРЕЛКИ «ВВЕРХ»
+       ============================================================ */
+    let toTopRafId = null;
+    let toTopSyncFrames = 0;
+
+    function syncFavoritesPopupPosition() {
+        if (!favoritesPopup) return;
+        const isOrderBarVisible = Boolean(orderBar && !orderBar.classList.contains('hidden'));
+        favoritesPopup.classList.toggle('no-order-bar', !isOrderBarVisible);
+    }
+
+    function computeAndApplyToTopPosition() {
+        syncFavoritesPopupPosition();
+
+        const toTopBtn = document.getElementById("toTopBtn");
+        if (!toTopBtn) return;
+
+        const isMobile = window.innerWidth <= 767;
+
+        toTopBtn.style.right = '';
+        toTopBtn.style.left = '';
+
+        if (!isMobile) {
+            toTopBtn.style.bottom = '';
+            return;
+        }
+
+        const baseBottom = 12;
+        const gapAboveElement = 12;
+        let targetBottom = baseBottom;
+
+        const isConfirmActive = orderConfirmModal && orderConfirmModal.classList.contains('active');
+        const isCartActive = cartPopup && cartPopup.classList.contains('active');
+        const isFavActive = favoritesPopup && favoritesPopup.classList.contains('active');
+        const isOrderBarVisible = orderBar && !orderBar.classList.contains('hidden');
+
+        if (isConfirmActive) {
+            const rect = orderConfirmModal.getBoundingClientRect();
+            const popupTopFromBottom = Math.max(0, window.innerHeight - rect.top);
+            targetBottom = Math.max(baseBottom + 160, popupTopFromBottom + gapAboveElement);
+        } else if (isCartActive) {
+            const rect = cartPopup.getBoundingClientRect();
+            const popupTopFromBottom = Math.max(0, window.innerHeight - rect.top);
+            targetBottom = Math.max(baseBottom + 160, popupTopFromBottom + gapAboveElement);
+        } else if (isFavActive) {
+            const rect = favoritesPopup.getBoundingClientRect();
+            const popupTopFromBottom = Math.max(0, window.innerHeight - rect.top);
+            const minFavOffset = isOrderBarVisible ? (baseBottom + 155) : (baseBottom + 100);
+            targetBottom = Math.max(minFavOffset, popupTopFromBottom + gapAboveElement);
+        } else if (isOrderBarVisible) {
+            const rect = orderBar.getBoundingClientRect();
+            const barTopFromBottom = Math.max(0, window.innerHeight - rect.top);
+            targetBottom = barTopFromBottom + gapAboveElement;
+        }
+
+        if (targetBottom > baseBottom) {
+            toTopBtn.style.bottom = Math.round(targetBottom) + 'px';
+        } else {
+            toTopBtn.style.bottom = '';
+        }
+    }
+
+    function stepToTopSync() {
+        computeAndApplyToTopPosition();
+        toTopSyncFrames -= 1;
+        if (toTopSyncFrames > 0) {
+            toTopRafId = requestAnimationFrame(stepToTopSync);
+        } else {
+            toTopRafId = null;
+        }
+    }
+
+    function scheduleToTopSync() {
+        computeAndApplyToTopPosition();
+        toTopSyncFrames = 20;
+        if (toTopRafId === null) {
+            toTopRafId = requestAnimationFrame(stepToTopSync);
+        }
+    }
+
+    function updateToTopPosition() {
+        scheduleToTopSync();
+    }
+
+    window.addEventListener('resize', scheduleToTopSync);
+
+    const toTopBtn = document.getElementById("toTopBtn");
+
+    window.addEventListener('scroll', function() {
+        if (!toTopBtn) return;
+        if (document.body.scrollTop > 200 || document.documentElement.scrollTop > 200) {
+            toTopBtn.classList.add("visible");
+        } else {
+            toTopBtn.classList.remove("visible");
+        }
+        scheduleToTopSync();
+    });
+
+    if (toTopBtn) {
+        toTopBtn.onclick = function() {
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        };
+    }
+
     updateUI();
+    scheduleToTopSync();
 
     const lightbox = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightbox-img');
