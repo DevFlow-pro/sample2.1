@@ -75,19 +75,23 @@ document.addEventListener('DOMContentLoaded', () => {
     // Базовая — внизу экрана (CSS). На мобильных поднимаем над открытыми
     // панелями: ходбар, корзина, избранное, модалка подтверждения.
     // На десктопе bottom не меняем.
+    //
+    // Важно: высота считается через offsetHeight — он не зависит от
+    // transform/opacity во время transition. Позиция фиксируется после
+    // расчёта и не «плавает».
     // ============================================
-    function getElementVisibleHeight(el) {
+
+    // Для попапов с active высота берётся по offsetHeight без учёта hidden;
+    // для #order-bar учитывается hidden (он реально скрывается классом).
+    function getPanelHeight(el, isPopup) {
         if (!el) return 0;
-        const rect = el.getBoundingClientRect();
-        if (rect.height <= 0 || rect.width <= 0) return 0;
-        const style = window.getComputedStyle(el);
-        if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') return 0;
-        if (el.classList.contains('hidden')) return 0;
-        const viewportH = window.innerHeight || document.documentElement.clientHeight;
-        const visibleTop = Math.max(0, rect.top);
-        const visibleBottom = Math.min(viewportH, rect.bottom);
-        const visibleH = visibleBottom - visibleTop;
-        return visibleH > 0 ? visibleH : 0;
+        if (isPopup) {
+            if (!el.classList.contains('active')) return 0;
+        } else {
+            if (el.classList.contains('hidden')) return 0;
+        }
+        const h = el.offsetHeight || 0;
+        return h > 0 ? h : 0;
     }
 
     function computeToTopBottom() {
@@ -103,21 +107,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Приоритет: модалка подтверждения → попапы корзины/избранного → ходбар
         if (orderConfirmModal && orderConfirmModal.classList.contains('active')) {
-            const h = getElementVisibleHeight(orderConfirmModal);
+            const h = getPanelHeight(orderConfirmModal, true);
             if (h > 0) {
-                target = Math.max(target, h + gap);
-                return target;
+                // Модалка центрирована — стрелку поднимаем над её нижней частью
+                const rect = orderConfirmModal.getBoundingClientRect();
+                const bottomFromViewport = viewportH - rect.bottom;
+                if (bottomFromViewport > baseBottom) {
+                    target = Math.max(target, bottomFromViewport + gap);
+                }
+                return Math.min(target, viewportH - btnH - 8);
             }
         }
 
-        const cartH = cartPopup && cartPopup.classList.contains('active') ? getElementVisibleHeight(cartPopup) : 0;
-        const favH = favoritesPopup && favoritesPopup.classList.contains('active') ? getElementVisibleHeight(favoritesPopup) : 0;
+        const cartH = getPanelHeight(cartPopup, true);
+        const favH = getPanelHeight(favoritesPopup, true);
         const popupH = Math.max(cartH, favH);
         if (popupH > 0) {
             target = Math.max(target, popupH + gap);
         }
 
-        const barH = getElementVisibleHeight(orderBar);
+        const barH = getPanelHeight(orderBar, false);
         if (barH > 0) {
             target = Math.max(target, barH + gap);
         }
@@ -131,20 +140,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let toTopRafId = null;
     let toTopFramesLeft = 0;
+    let toTopLastApplied = null;
 
     function applyToTopBottom() {
         if (!toTopBtn) return;
         const target = computeToTopBottom();
         if (target === null) {
-            toTopBtn.style.bottom = '';
+            // Десктоп — возвращаем базовую позицию из CSS
+            if (toTopLastApplied !== null) {
+                toTopBtn.style.bottom = '';
+                toTopLastApplied = null;
+            }
         } else {
-            toTopBtn.style.bottom = target + 'px';
+            // Применяем только если реально изменилось — избегаем «дрожания»
+            if (toTopLastApplied !== target) {
+                toTopBtn.style.bottom = target + 'px';
+                toTopLastApplied = target;
+            }
         }
     }
 
-    function scheduleToTopUpdate(frames = 6) {
+    function scheduleToTopUpdate(frames) {
         if (!toTopBtn) return;
-        toTopFramesLeft = Math.max(toTopFramesLeft, frames);
+        // 20 кадров ≈ 0.33s — дольше transition попапа (0.3s)
+        const f = typeof frames === 'number' ? frames : 20;
+        toTopFramesLeft = Math.max(toTopFramesLeft, f);
         if (toTopRafId !== null) return;
 
         const tick = () => {
@@ -160,7 +180,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateToTopPosition() {
-        scheduleToTopUpdate(6);
+        scheduleToTopUpdate(20);
     }
 
     // ============================================
@@ -170,7 +190,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ============================================
     function syncFavoritesPopupPosition() {
         if (!favoritesPopup) return;
-        const barVisible = orderBar && !orderBar.classList.contains('hidden') && getElementVisibleHeight(orderBar) > 0;
+        const barVisible = orderBar && !orderBar.classList.contains('hidden') && orderBar.offsetHeight > 0;
         if (barVisible) {
             favoritesPopup.classList.remove('no-order-bar');
         } else {
